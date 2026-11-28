@@ -203,6 +203,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
         );
       },
+    );
+  }
 
   /// A read with no answer yet. An error keeps its own line, because an
   /// unreachable store and an empty history are different facts.
@@ -324,9 +326,7 @@ class SessionRow extends StatelessWidget {
                     const SizedBox(height: AppSpacing.x1),
                     Text(
                       power!,
-                      style: AppText.label.copyWith(
-                        color: colors.energy.draw,
-                      ),
+                      style: AppText.label.copyWith(color: colors.energy.draw),
                     ),
                   ],
                 ],
