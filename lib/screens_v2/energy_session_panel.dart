@@ -127,142 +127,206 @@ class EnergySessionRing extends StatelessWidget {
     final regenerated = energy.regenerated;
     final drawn = energy.drawn;
 
-    return drawn <= 0
-        ? Center(
-            child: Text(
-              failed
-                  ? loc.energyChartFailed
-                  : loading
-                  ? loc.energyChartLoading
-                  : loc.energyChartEmpty,
-              style: AppText.caption,
-              textAlign: TextAlign.center,
+    if (drawn <= 0) {
+      return Center(
+        child: Text(
+          failed
+              ? loc.energyChartFailed
+              : loading
+              ? loc.energyChartLoading
+              : loc.energyChartEmpty,
+          style: AppText.caption,
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final colors = AppThemeColors.of(context);
+        // A card too short for a footer legend. Wide ones put the legend
+        // beside the ring; narrow ones carry each reading on its own arc.
+        final shortCard =
+            constraints.hasBoundedHeight && constraints.maxHeight < _footerFloor;
+        final sideLegend =
+            shortCard &&
+            constraints.hasBoundedWidth &&
+            constraints.maxWidth >= _sideLegendMinWidth;
+        final compact = shortCard && !sideLegend;
+
+        Widget donut({required bool readouts}) => SegmentedDonut(
+          markerExtent: readouts ? _readoutMarker : null,
+          segments: [
+            DonutSegment(
+              value: traction,
+              color: colors.energy.draw,
+              marker: _marker(
+                compact: readouts,
+                icon: Icons.grid_view,
+                color: colors.energy.draw,
+                value: _kwh(loc, traction),
+              ),
             ),
-          )
-        : LayoutBuilder(
-            builder: (context, constraints) {
-              // A card too short for both loses the footer, and each reading
-              // moves onto its own arc instead. The ring is the panel; a
-              // legend under a ring squeezed to nothing is the wrong half to
-              // keep, and it is the half whose information the arcs can carry
-              // themselves.
-              final compact =
-                  constraints.hasBoundedHeight &&
-                  constraints.maxHeight < _footerFloor;
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // A card with neither a header nor a footer has nowhere
-                  // else to put the button, and the reader would lose the
-                  // only surface that says what the glyphs mean.
-                  if (showInfoButton && compact)
-                    const Align(
-                      alignment: Alignment.centerRight,
-                      child: _SessionLegendInfoButton(),
-                    ),
-                  Expanded(
-                    child: SegmentedDonut(
-                      markerExtent: compact ? _readoutMarker : null,
-                      segments: [
-                        DonutSegment(
-                          value: traction,
-                          color: AppThemeColors.of(context).energy.draw,
-                          marker: _marker(
-                            compact: compact,
-                            icon: Icons.grid_view,
-                            color: AppThemeColors.of(context).energy.draw,
-                            value: _kwh(loc, traction),
-                          ),
-                        ),
-                        if (climate > 0)
-                          DonutSegment(
-                            value: climate,
-                            color: AppThemeColors.of(context).energy.drawSoft,
-                            marker: _marker(
-                              compact: compact,
-                              icon: Icons.air,
-                              color: AppThemeColors.of(context).energy.drawSoft,
-                              value: _kwh(loc, climate),
-                            ),
-                          ),
-                        // A residual that came out negative is not a share of
-                        // the ring; it is a reading the split cannot use.
-                        if (system > 0)
-                          DonutSegment(
-                            value: system,
-                            color: AppThemeColors.of(context).energy.drawSubtle,
-                            marker: _marker(
-                              compact: compact,
-                              icon: Icons.electrical_services,
-                              color: AppThemeColors.of(
-                                context,
-                              ).energy.drawSubtle,
-                              value: _kwh(loc, system),
-                            ),
-                          ),
-                      ],
-                      innerArc: regenerated > 0
-                          ? DonutInnerArc(
-                              value: regenerated,
-                              color: AppThemeColors.of(context).energy.gain,
-                            )
-                          : null,
-                      value: (drawn / 1000).toStringAsFixed(1),
-                      unit: loc.unitKwh,
-                      delta: regenerated > 0
-                          ? '+${_kwh(loc, regenerated)}'
-                          : null,
-                      semanticsLabel: loc.energyChartSemantics,
-                    ),
-                  ),
-                  if (!compact) ...[
-                    const SizedBox(height: AppSpacing.x4),
-                    _LegendRow(
-                      // The legend is two rows of glyphs and the button is
-                      // one touch target, so the button rides beside it for
-                      // free: the row is already as tall as the button is.
-                      info: showInfoButton
-                          ? const _SessionLegendInfoButton()
-                          : null,
-                      child: IconValueGrid(
-                        entries: [
-                          IconValueEntry(
-                            icon: Icons.grid_view,
-                            value: _kwh(loc, traction),
-                            color: AppThemeColors.of(context).energy.draw,
-                            semanticLabel: loc.energyTraction,
-                          ),
-                          if (climate > 0)
-                            IconValueEntry(
-                              icon: Icons.air,
-                              value: _kwh(loc, climate),
-                              color: AppThemeColors.of(context).energy.drawSoft,
-                              semanticLabel: loc.energyClimate,
-                            ),
-                          if (system > 0)
-                            IconValueEntry(
-                              icon: Icons.electrical_services,
-                              value: _kwh(loc, system),
-                              color: AppThemeColors.of(
-                                context,
-                              ).energy.drawSubtle,
-                              semanticLabel: loc.energyAuxiliary,
-                            ),
-                          if (regenerated > 0)
-                            IconValueEntry(
-                              icon: Icons.trending_up,
-                              value: _kwh(loc, regenerated),
-                              color: AppThemeColors.of(context).energy.gain,
-                              semanticLabel: loc.energyRegeneration,
-                            ),
-                        ],
+            if (climate > 0)
+              DonutSegment(
+                value: climate,
+                color: colors.energy.drawSoft,
+                marker: _marker(
+                  compact: readouts,
+                  icon: Icons.air,
+                  color: colors.energy.drawSoft,
+                  value: _kwh(loc, climate),
+                ),
+              ),
+            // A residual that came out negative is not a share of the ring;
+            // it is a reading the split cannot use.
+            if (system > 0)
+              DonutSegment(
+                value: system,
+                color: colors.energy.drawSubtle,
+                marker: _marker(
+                  compact: readouts,
+                  icon: Icons.electrical_services,
+                  color: colors.energy.drawSubtle,
+                  value: _kwh(loc, system),
+                ),
+              ),
+          ],
+          innerArc: regenerated > 0
+              ? DonutInnerArc(value: regenerated, color: colors.energy.gain)
+              : null,
+          value: (drawn / 1000).toStringAsFixed(1),
+          unit: loc.unitKwh,
+          delta: regenerated > 0 ? '+${_kwh(loc, regenerated)}' : null,
+          semanticsLabel: loc.energyChartSemantics,
+        );
+
+        if (sideLegend) {
+          final legend = <({IconData icon, Color color, String value})>[
+            (
+              icon: Icons.grid_view,
+              color: colors.energy.draw,
+              value: _kwh(loc, traction),
+            ),
+            if (climate > 0)
+              (
+                icon: Icons.air,
+                color: colors.energy.drawSoft,
+                value: _kwh(loc, climate),
+              ),
+            if (system > 0)
+              (
+                icon: Icons.electrical_services,
+                color: colors.energy.drawSubtle,
+                value: _kwh(loc, system),
+              ),
+            if (regenerated > 0)
+              (
+                icon: Icons.trending_up,
+                color: colors.energy.gain,
+                value: _kwh(loc, regenerated),
+              ),
+          ];
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(child: donut(readouts: false)),
+              const SizedBox(width: AppSpacing.x4),
+              SizedBox(
+                width: _sideLegendWidth,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (showInfoButton)
+                      const Align(
+                        alignment: Alignment.centerRight,
+                        child: _SessionLegendInfoButton(),
                       ),
-                    ),
+                    for (final entry in legend)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.x1,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              entry.icon,
+                              size: AppSizes.iconSm,
+                              color: entry.color,
+                            ),
+                            const SizedBox(width: AppSpacing.x2),
+                            Flexible(
+                              child: Text(
+                                entry.value,
+                                style: AppText.legendValue,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                   ],
-                ],
-              );
-            },
+                ),
+              ),
+            ],
           );
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // A card with neither a header nor a footer has nowhere else to
+            // put the button, and the reader would lose the only surface that
+            // says what the glyphs mean.
+            if (showInfoButton && compact)
+              const Align(
+                alignment: Alignment.centerRight,
+                child: _SessionLegendInfoButton(),
+              ),
+            Expanded(child: donut(readouts: compact)),
+            if (!compact) ...[
+              const SizedBox(height: AppSpacing.x4),
+              _LegendRow(
+                info: showInfoButton ? const _SessionLegendInfoButton() : null,
+                child: IconValueGrid(
+                  entries: [
+                    IconValueEntry(
+                      icon: Icons.grid_view,
+                      value: _kwh(loc, traction),
+                      color: colors.energy.draw,
+                      semanticLabel: loc.energyTraction,
+                    ),
+                    if (climate > 0)
+                      IconValueEntry(
+                        icon: Icons.air,
+                        value: _kwh(loc, climate),
+                        color: colors.energy.drawSoft,
+                        semanticLabel: loc.energyClimate,
+                      ),
+                    if (system > 0)
+                      IconValueEntry(
+                        icon: Icons.electrical_services,
+                        value: _kwh(loc, system),
+                        color: colors.energy.drawSubtle,
+                        semanticLabel: loc.energyAuxiliary,
+                      ),
+                    if (regenerated > 0)
+                      IconValueEntry(
+                        icon: Icons.trending_up,
+                        value: _kwh(loc, regenerated),
+                        color: colors.energy.gain,
+                        semanticLabel: loc.energyRegeneration,
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+    );
   }
 
   /// Height under which the footer legend gives way to arc readouts.
@@ -271,6 +335,11 @@ class EnergySessionRing extends StatelessWidget {
   /// is the trailing column of a wide row on one screen and a short cell above
   /// a map on another.
   static const _footerFloor = 360.0;
+
+  /// A short card at least this wide keeps the ring whole and moves the
+  /// legend beside it instead of onto the arcs.
+  static const _sideLegendMinWidth = 380.0;
+  static const _sideLegendWidth = 150.0;
 
   /// Box each arc readout is laid out in. Wide enough for `26.6 kWh` under its
   /// glyph, and the ring insets by the larger side — see
