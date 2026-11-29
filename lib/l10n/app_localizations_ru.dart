@@ -2854,7 +2854,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Энергия, возвращённая мотором при замедлении. Измеряется по отношению к израсходованной, а не является её долей — поэтому это внутренняя дуга.';
 
   @override
-  String get energyStatEfficiency => 'Сред.';
+  String get energyStatEfficiency => 'Сред. расход';
 
   @override
   String get energyStatDistance => 'Дистанция';
