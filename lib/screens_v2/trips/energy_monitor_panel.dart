@@ -161,11 +161,13 @@ class _EnergyFooter extends StatelessWidget {
     );
 
     const middleStatWidth = 120.0;
+    const efficiencyStatWidth = 168.0;
     const costStatWidth = 120.0;
     const minimumGap = AppSpacing.x4;
     const minimumContentWidth =
         AppSizes.energyWindowFieldWidth +
-        middleStatWidth * 3 +
+        efficiencyStatWidth +
+        middleStatWidth * 2 +
         costStatWidth +
         minimumGap * 4;
 
@@ -180,6 +182,7 @@ class _EnergyFooter extends StatelessWidget {
         estimatedCost: estimatedCost,
         currencySymbol: currencySymbol,
         middleStatWidth: middleStatWidth,
+        efficiencyStatWidth: efficiencyStatWidth,
         costStatWidth: costStatWidth,
         minimumGap: minimumGap,
         minimumContentWidth: minimumContentWidth,
@@ -196,6 +199,7 @@ class _EnergyFooter extends StatelessWidget {
     required double? estimatedCost,
     required String currencySymbol,
     required double middleStatWidth,
+    required double efficiencyStatWidth,
     required double costStatWidth,
     required double minimumGap,
     required double minimumContentWidth,
@@ -217,7 +221,7 @@ class _EnergyFooter extends StatelessWidget {
               children: [
                 _WindowSelector(controller: controller),
                 SizedBox(
-                  width: middleStatWidth,
+                  width: efficiencyStatWidth,
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () => EfficiencyUnitController.instance.cycle(),
