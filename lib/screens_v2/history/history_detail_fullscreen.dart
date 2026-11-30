@@ -165,10 +165,12 @@ class _HistoryDetailFullscreenState extends State<HistoryDetailFullscreen> {
           curve: AppMotion.curve,
           builder: (context, open, _) {
             final total = constraints.maxHeight;
-            final square = constraints.maxWidth;
-            final map = square + (total - square) * open;
+            // Closed: the ring and the map share the column equally, instead
+            // of the map being a square that leaves the ring what is left.
+            final half = (total - AppSpacing.gridGutter) / 2;
+            final map = half + (total - half) * open;
             final ring = total - map - AppSpacing.gridGutter;
-            final ringClosed = total - square - AppSpacing.gridGutter;
+            final ringClosed = half;
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
