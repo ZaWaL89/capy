@@ -334,7 +334,7 @@ class EnergySessionRing extends StatelessWidget {
   /// Measured against the card's content box, not the screen: the same panel
   /// is the trailing column of a wide row on one screen and a short cell above
   /// a map on another.
-  static const _footerFloor = 360.0;
+  static const _footerFloor = 300.0;
 
   /// A short card at least this wide keeps the ring whole and moves the
   /// legend beside it instead of onto the arcs.
