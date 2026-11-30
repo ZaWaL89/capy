@@ -338,7 +338,7 @@ class EnergySessionRing extends StatelessWidget {
 
   /// A short card at least this wide keeps the ring whole and moves the
   /// legend beside it instead of onto the arcs.
-  static const _sideLegendMinWidth = 380.0;
+  static const _sideLegendMinWidth = 100000.0;
   static const _sideLegendWidth = 150.0;
 
   /// Box each arc readout is laid out in. Wide enough for `26.6 kWh` under its
