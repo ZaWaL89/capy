@@ -165,12 +165,13 @@ class _HistoryDetailFullscreenState extends State<HistoryDetailFullscreen> {
           curve: AppMotion.curve,
           builder: (context, open, _) {
             final total = constraints.maxHeight;
-            // Closed: the ring and the map share the column equally, instead
-            // of the map being a square that leaves the ring what is left.
-            final half = (total - AppSpacing.gridGutter) / 2;
-            final map = half + (total - half) * open;
+            // Closed: the map is as tall as the compass and tilt tiles on the
+            // Trips tab, and the ring takes the rest of the column. Opened,
+            // the map grows over the ring as before.
+            final closedMap = 242.0 < total / 2 ? 242.0 : total / 2;
+            final map = closedMap + (total - closedMap) * open;
             final ring = total - map - AppSpacing.gridGutter;
-            final ringClosed = half;
+            final ringClosed = total - closedMap - AppSpacing.gridGutter;
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
