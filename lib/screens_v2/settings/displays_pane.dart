@@ -5,6 +5,7 @@ import '../../core/car_settings_source.dart';
 import '../../core/efficiency_unit.dart';
 import '../../l10n/app_localizations.dart';
 import 'package:capy_ui/capy_ui.dart';
+import '../../core/theme_controller.dart';
 
 /// Displays: everything about how the app looks on the head unit.
 class DisplaysPane extends StatefulWidget {
@@ -38,13 +39,26 @@ class _DisplaysPaneState extends State<DisplaysPane> {
             children: [
               // Shared body: theme + toggles slices persisted via adapters.
               AnimatedBuilder(
-                animation: _controller,
+                animation: Listenable.merge([
+                  _controller,
+                  ThemeController.instance,
+                ]),
                 builder: (context, _) => SettingsBody(
                   themeId: _controller.themeId,
                   onThemeChanged: _controller.setThemeId,
                   reduceMotion: _controller.reduceMotion,
                   onReduceMotionChanged: _controller.setReduceMotion,
                   capabilities: SurfaceCapabilities.of(context),
+                  autoThemeEnabled: ThemeController.instance.autoEnabled,
+                  onAutoThemeChanged: ThemeController.instance.setAutoEnabled,
+                  dayThemeId: ThemeController.instance.dayThemeId,
+                  onDayThemeChanged: ThemeController.instance.setDayThemeId,
+                  nightThemeId: ThemeController.instance.nightThemeId,
+                  onNightThemeChanged:
+                      ThemeController.instance.setNightThemeId,
+                  systemIsDark:
+                      ThemeController.instance.systemBrightness ==
+                      Brightness.dark,
                 ),
               ),
               SettingsEntry(
