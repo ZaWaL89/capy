@@ -49,7 +49,7 @@ class PreferenceSyncController extends ChangeNotifier {
   }
 
   void _onThemeChanged() {
-    if (_applying) return;
+    if (_applying || ThemeController.instance.autoEnabled) return;
     _writeThemeRow();
   }
 
@@ -67,6 +67,7 @@ class PreferenceSyncController extends ChangeNotifier {
       for (final row in rows) {
         if (row.scope != kPreferenceScopeAccount || row.deleted) continue;
         if (row.key == 'theme_id') {
+          if (ThemeController.instance.autoEnabled) continue;
           final id = appThemeIdFromName(row.value);
           if (id != null && id != ThemeController.instance.themeId) {
             await ThemeController.instance.setThemeId(id);
