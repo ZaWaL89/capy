@@ -100,7 +100,14 @@ class _CapyEnergyAppState extends State<CapyEnergyApp>
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.resumed) applyImmersiveMode();
   }
-
+  
+  @override
+  void didChangePlatformBrightness() {
+    super.didChangePlatformBrightness();
+    ThemeController.instance.updateSystemBrightness(
+      WidgetsBinding.instance.platformDispatcher.platformBrightness,
+    );
+  }
   // ThemeData is not const and is expensive to assemble. These are invariant
   // for the process, so they are built once instead of on every theme or
   // experience notification.
