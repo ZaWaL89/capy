@@ -24,6 +24,9 @@ import '../l10n/capy_ui_localizations_en.dart';
 /// `allowKeyboard == false` renders read-only rows plus an explanatory
 /// [TipBox]; `true` renders the editable controls. `widthClass` selects
 /// compact vs expanded layout spacing.
+///
+/// The automatic-theme parameters are optional: a surface that passes none of
+/// them (the phone) shows the plain picker exactly as before.
 class SettingsBody extends StatelessWidget {
   const SettingsBody({
     required this.themeId,
@@ -31,6 +34,13 @@ class SettingsBody extends StatelessWidget {
     required this.reduceMotion,
     required this.onReduceMotionChanged,
     required this.capabilities,
+    this.autoThemeEnabled = false,
+    this.onAutoThemeChanged,
+    this.dayThemeId,
+    this.onDayThemeChanged,
+    this.nightThemeId,
+    this.onNightThemeChanged,
+    this.systemIsDark,
     super.key,
   });
 
@@ -39,6 +49,18 @@ class SettingsBody extends StatelessWidget {
   final bool reduceMotion;
   final ValueChanged<bool> onReduceMotionChanged;
   final SurfaceCapabilities capabilities;
+
+  /// Whether the theme follows the system's day/night setting.
+  final bool autoThemeEnabled;
+  final ValueChanged<bool>? onAutoThemeChanged;
+  final AppThemeId? dayThemeId;
+  final ValueChanged<AppThemeId>? onDayThemeChanged;
+  final AppThemeId? nightThemeId;
+  final ValueChanged<AppThemeId>? onNightThemeChanged;
+
+  /// What the system reports right now, shown so the reader can see whether
+  /// the head unit really announces its day/night change. Null hides the line.
+  final bool? systemIsDark;
 
   @override
   Widget build(BuildContext context) {
@@ -93,6 +115,61 @@ class SettingsBody extends StatelessWidget {
           );
 
     final colors = AppThemeColors.of(context);
+
+    // The automatic mode needs all five pieces. A surface that did not pass
+    // them gets no toggle at all.
+    final autoAvailable =
+        allowEdit &&
+        onAutoThemeChanged != null &&
+        dayThemeId != null &&
+        onDayThemeChanged != null &&
+        nightThemeId != null &&
+        onNightThemeChanged != null;
+    final showAuto = autoAvailable && autoThemeEnabled;
+
+    final autoToggle = autoAvailable
+        ? Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.x3),
+            child: SettingToggleRow(
+              label: 'Автоматическая смена темы',
+              description:
+                  'Тема сама переключается вместе с дневной и ночной темой '
+                  'головного устройства.',
+              value: autoThemeEnabled,
+              onChanged: onAutoThemeChanged,
+            ),
+          )
+        : null;
+
+    final autoSlots = showAuto
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _ThemeSlot(
+                title: 'Дневная',
+                selected: dayThemeId!,
+                onSelected: onDayThemeChanged!,
+                nameOf: (id) => appThemeName(id, l10n),
+              ),
+              const SizedBox(height: AppSpacing.x3),
+              _ThemeSlot(
+                title: 'Ночная',
+                selected: nightThemeId!,
+                onSelected: onNightThemeChanged!,
+                nameOf: (id) => appThemeName(id, l10n),
+              ),
+              if (systemIsDark != null) ...[
+                const SizedBox(height: AppSpacing.x3),
+                Text(
+                  'Тема головного устройства сейчас: '
+                  '${systemIsDark! ? 'тёмная' : 'светлая'}',
+                  style: AppText.caption.copyWith(color: colors.inkMuted),
+                ),
+              ],
+            ],
+          )
+        : null;
+
     final appearanceSection = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -107,7 +184,9 @@ class SettingsBody extends StatelessWidget {
               ? AppSpacing.x3
               : AppSpacing.x4,
         ),
-        pickerSection,
+        if (autoToggle != null) autoToggle,
+        // With the automatic mode on, the two slots replace the plain picker.
+        autoSlots ?? pickerSection,
       ],
     );
 
@@ -134,6 +213,91 @@ class SettingsBody extends StatelessWidget {
     return SettingsAdaptiveGrid(
       capabilities: capabilities,
       children: [appearanceSection, togglesSectionCard],
+    );
+  }
+}
+
+/// One of the two automatic-theme choices: a button that shows the chosen
+/// theme's name under its title and opens the full picker underneath.
+/// Choosing a theme closes it again.
+class _ThemeSlot extends StatefulWidget {
+  const _ThemeSlot({
+    required this.title,
+    required this.selected,
+    required this.onSelected,
+    required this.nameOf,
+  });
+
+  final String title;
+  final AppThemeId selected;
+  final ValueChanged<AppThemeId> onSelected;
+  final String Function(AppThemeId id) nameOf;
+
+  @override
+  State<_ThemeSlot> createState() => _ThemeSlotState();
+}
+
+class _ThemeSlotState extends State<_ThemeSlot> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppThemeColors.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Material(
+          color: colors.control,
+          borderRadius: AppRadii.mdRadius,
+          child: InkWell(
+            borderRadius: AppRadii.mdRadius,
+            onTap: () => setState(() => _open = !_open),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.x4,
+                vertical: AppSpacing.x3,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.title,
+                          style: AppText.bodyStrong.copyWith(color: colors.ink),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          widget.nameOf(widget.selected),
+                          style: AppText.caption.copyWith(
+                            color: colors.inkMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    _open ? Icons.expand_less : Icons.expand_more,
+                    color: colors.inkMuted,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (_open) ...[
+          const SizedBox(height: AppSpacing.x3),
+          ThemePicker(
+            selected: widget.selected,
+            onSelected: (id) {
+              widget.onSelected(id);
+              setState(() => _open = false);
+            },
+            nameOf: widget.nameOf,
+          ),
+        ],
+      ],
     );
   }
 }
