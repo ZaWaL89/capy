@@ -31,7 +31,7 @@ class PlacesBody extends StatelessWidget {
     this.onSuggestNamed,
     this.onSuggestCandidate,
     this.suggestManualPrompt =
-        'Não foi possível obter o endereço. Digite manualmente.',
+        'Не удалось получить адрес. Введите вручную',
     this.autoLoadingNamedIds = const {},
     this.autoLoadingCandidateIds = const {},
     super.key,
@@ -64,17 +64,17 @@ class PlacesBody extends StatelessWidget {
 
   static const String attribution = '© OpenStreetMap contributors';
   static const String emptyNoGps =
-      'Nenhum local visitado ainda — faca um Trip com GPS';
-  static const String emptyAllNamed = 'Todos os locais ja tem nome';
-  static const String optInBannerTitle = 'Sugestões de nome desativadas';
+      'Посещённых мест пока нет: проедьте поездку с GPS';
+  static const String emptyAllNamed = 'У всех мест уже есть названия';
+  static const String optInBannerTitle = 'Подсказки названий отключены';
   static const String optInBannerMessage =
-      'Ative as sugestões para ver nomes sugeridos via OpenStreetMap.';
-  static const String optInBannerAction = 'Ativar sugestões';
-  static const String namedSectionTitle = 'Nomeados';
-  static const String unnamedSectionTitle = 'Sem nome';
-  static const String loadingLabel = 'Carregando locais…';
-  static const String duplicatesBannerTitle = 'Duplicatas proximas';
-  static const String duplicatesMergeLabel = 'Mesclar';
+      'Включите подсказки, чтобы видеть названия из OpenStreetMap.';
+  static const String optInBannerAction = 'Включить подсказки';
+  static const String namedSectionTitle = 'С названием';
+  static const String unnamedSectionTitle = 'Без названия';
+  static const String loadingLabel = 'Загрузка мест…';
+  static const String duplicatesBannerTitle = 'Близкие дубликаты';
+  static const String duplicatesMergeLabel = 'Объединить';
 
   @override
   Widget build(BuildContext context) {
@@ -104,7 +104,7 @@ class PlacesBody extends StatelessWidget {
 
     if (state.isEmptyFailure) {
       return _ErrorState(
-        message: state.errorMessage ?? 'Falha ao carregar locais',
+        message: state.errorMessage ?? 'Не удалось загрузить места',
         attribution: attribution,
         onRetry: onRetry,
         colors: colors,
@@ -261,7 +261,7 @@ class _ErrorState extends StatelessWidget {
               const SizedBox(height: AppSpacing.x4),
               SoftActionTile(
                 key: const Key('places-retry'),
-                label: 'Tentar novamente',
+                label: 'Повторить',
                 icon: Icons.refresh,
                 onPressed: onRetry,
               ),
@@ -434,8 +434,8 @@ class _DuplicateRow extends StatelessWidget {
           const SizedBox(width: AppSpacing.x2),
           Expanded(
             child: Text(
-              '${_label(pair.placeA)} e ${_label(pair.placeB)}'
-              ' — ${pair.distanceM.round()} m',
+              '${_label(pair.placeA)} и ${_label(pair.placeB)}'
+              ' — ${pair.distanceM.round()} м',
               key: Key(
                 'places-duplicate-row-${pair.placeA.id}'
                 '-${pair.placeB.id}',
@@ -471,7 +471,7 @@ class _NamedSection extends StatelessWidget {
     this.onSuggest,
     this.onSuggestNamed,
     this.suggestManualPrompt =
-        'Não foi possível obter o endereço. Digite manualmente.',
+        'Не удалось получить адрес. Введите вручную',
     this.autoLoadingIds = const {},
   });
 
@@ -492,7 +492,7 @@ class _NamedSection extends StatelessWidget {
       title: PlacesBody.namedSectionTitle,
       child: entries.isEmpty
           ? Text(
-              'Nenhum local nomeado ainda',
+              'Пока нет мест с названиями',
               style: AppText.body.copyWith(color: colors.inkMuted),
             )
           : Column(
@@ -523,7 +523,7 @@ class _NamedRow extends StatefulWidget {
     this.onSuggest,
     this.onSuggestNamed,
     this.suggestManualPrompt =
-        'Não foi possível obter o endereço. Digite manualmente.',
+        'Не удалось получить адрес. Введите вручную',
     this.isAutoLoading = false,
   });
 
@@ -583,7 +583,7 @@ class _NamedRowState extends State<_NamedRow> {
   @override
   Widget build(BuildContext context) {
     final display = widget.entry.place.displayName.trim().isEmpty
-        ? '(sem nome)'
+        ? '(без названия)'
         : widget.entry.place.displayName;
     final radius = widget.entry.place.radiusM;
     final count = widget.entry.count;
@@ -619,7 +619,7 @@ class _NamedRowState extends State<_NamedRow> {
                         spacing: AppSpacing.x2,
                         children: [
                           _Chip(
-                            label: '$count visitas',
+                            label: '$count посещ.',
                             icon: Icons.repeat,
                             colors: widget.colors,
                           ),
@@ -630,7 +630,7 @@ class _NamedRowState extends State<_NamedRow> {
                           ),
                           if (isAutoLoading)
                             _Chip(
-                              label: 'buscando nome…',
+                              label: 'ищем название…',
                               icon: Icons.hourglass_top,
                               colors: widget.colors,
                             ),
@@ -704,7 +704,7 @@ class _UnnamedSection extends StatelessWidget {
     this.onSuggest,
     this.onSuggestCandidate,
     this.suggestManualPrompt =
-        'Não foi possível obter o endereço. Digite manualmente.',
+        'Не удалось получить адрес. Введите вручную',
     this.autoLoadingIds = const {},
   });
 
@@ -751,7 +751,7 @@ class _CandidateRow extends StatefulWidget {
     this.onSuggest,
     this.onSuggestCandidate,
     this.suggestManualPrompt =
-        'Não foi possível obter o endereço. Digite manualmente.',
+        'Не удалось получить адрес. Введите вручную',
     this.isAutoLoading = false,
   });
 
@@ -846,7 +846,7 @@ class _CandidateRowState extends State<_CandidateRow> {
                         spacing: AppSpacing.x2,
                         children: [
                           _Chip(
-                            label: '$count visitas',
+                            label: '$count посещ.',
                             icon: Icons.repeat,
                             colors: widget.colors,
                           ),
@@ -857,7 +857,7 @@ class _CandidateRowState extends State<_CandidateRow> {
                           ),
                           if (isAutoLoading)
                             _Chip(
-                              label: 'buscando nome…',
+                              label: 'ищем название…',
                               icon: Icons.hourglass_top,
                               colors: widget.colors,
                             ),
@@ -943,7 +943,7 @@ class _SuggestButton extends StatelessWidget {
             Icon(Icons.auto_awesome, size: 16, color: colors.energy.focus),
             const SizedBox(width: 4),
             Text(
-              'Sugerir',
+              'Предложить',
               style: AppText.caption.copyWith(color: colors.energy.focus),
             ),
           ],
