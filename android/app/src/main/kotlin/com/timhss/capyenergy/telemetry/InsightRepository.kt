@@ -19,6 +19,7 @@ class InsightRepository(
     private val sessionDao = database.sessionDao()
     private val intervalDao = database.intervalDao()
     private val segmentDao = database.tripSegmentDao()
+    private val trackDao = database.trackDao()
     private val placeDao = database.insightPlaceDao()
     private val dbExecutor = namedSingleThreadExecutor("insights-db")
 
@@ -46,10 +47,18 @@ class InsightRepository(
             }
             InsightTripsPage(
                 trips = trips.map { trip ->
+                    val tripSegments = segments[trip.id].orEmpty()
                     InsightTrips.row(
                         trip = trip,
                         hasMinuteBuckets = trip.id in withBuckets,
-                        segments = segments[trip.id].orEmpty(),
+                        segments = tripSegments,
+                        // No segments are ever built, so the route comes from
+                        // the stored Track.
+                        track = if (tripSegments.isEmpty()) {
+                            trackDao.forSession(trip.id)?.toRow()
+                        } else {
+                            null
+                        },
                     )
                 },
                 subjectId = subjectId,
