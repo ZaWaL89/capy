@@ -61,8 +61,15 @@ object InsightTrips {
         trip: SessionEntity,
         hasMinuteBuckets: Boolean,
         segments: List<TripSegmentEntity> = emptyList(),
+        track: TrackRow? = null,
     ): InsightTripRow {
-        val geometry = geometryOf(segments)
+        // The segmenter runs on an empty sweep at close, so a trip has no
+        // segments; its stored Track is where the route really is.
+        val geometry = if (segments.isNotEmpty()) {
+            geometryOf(segments)
+        } else {
+            geometryOfTrack(track)
+        }
         return InsightTripRow(
             id = trip.id,
             endedAtUtcMillis = trip.endedAtUtcMillis,
@@ -83,35 +90,41 @@ object InsightTrips {
         )
     }
 
+    /** How many points of a route the list thumbnail needs. */
+    const val MAX_PATH_POINTS = 80
+
     /**
-     * Endpoints and the decimated path from stored segments. Frames are not
-     * consulted: retention must not be able to change the grouping.
+     * Endpoints and a thinned path from a stored Track, in the same
+     * `lat,lon;lat,lon` form [geometryOf] writes.
      */
-    fun geometryOf(segments: List<TripSegmentEntity>): TripGeometry {
-        if (segments.isEmpty()) return TripGeometry()
-        val points = ArrayList<String>()
-        fun add(latitude: Double?, longitude: Double?) {
-            if (latitude == null || longitude == null) return
-            if (!latitude.isFinite() || !longitude.isFinite()) return
-            val token = "$latitude,$longitude"
-            if (points.lastOrNull() != token) points.add(token)
+    fun geometryOfTrack(track: TrackRow?): TripGeometry {
+        if (track == null || track.pointCount == 0) return TripGeometry()
+        val points = try {
+            TrackCodec.decode(track)
+        } catch (_: TrackDecodeException) {
+            return TripGeometry()
         }
-        for (segment in segments) {
-            add(segment.startLatitude, segment.startLongitude)
-            add(segment.endLatitude, segment.endLongitude)
+        val valid = points.filter {
+            it.latitude.isFinite() && it.longitude.isFinite() &&
+                (it.latitude != 0.0 || it.longitude != 0.0)
         }
-        if (points.isEmpty()) return TripGeometry()
-        val start = points.first().split(',')
-        val end = points.last().split(',')
+        if (valid.isEmpty()) return TripGeometry()
+        val step = maxOf(1, valid.size / MAX_PATH_POINTS)
+        val thinned = ArrayList<TrackPoint>()
+        valid.forEachIndexed { index, point ->
+            if (index % step == 0) thinned.add(point)
+        }
+        if (thinned.last() != valid.last()) thinned.add(valid.last())
+        val first = valid.first()
+        val last = valid.last()
         return TripGeometry(
-            startLatitude = start[0].toDouble(),
-            startLongitude = start[1].toDouble(),
-            endLatitude = end[0].toDouble(),
-            endLongitude = end[1].toDouble(),
-            path = points.joinToString(";"),
+            startLatitude = first.latitude,
+            startLongitude = first.longitude,
+            endLatitude = last.latitude,
+            endLongitude = last.longitude,
+            path = thinned.joinToString(";") { "${it.latitude},${it.longitude}" },
         )
     }
-}
 
 data class TripGeometry(
     val startLatitude: Double? = null,
