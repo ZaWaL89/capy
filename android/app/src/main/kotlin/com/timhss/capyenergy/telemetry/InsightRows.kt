@@ -57,6 +57,9 @@ object InsightTrips {
     /** Same 30-day product window as `kInsightOwnAverageWindow` in Dart. */
     const val WINDOW_MILLIS = 30L * 24L * 60L * 60L * 1_000L
 
+    /** How many points of a route the list thumbnail needs. */
+    const val MAX_PATH_POINTS = 80
+
     fun row(
         trip: SessionEntity,
         hasMinuteBuckets: Boolean,
@@ -90,8 +93,34 @@ object InsightTrips {
         )
     }
 
-    /** How many points of a route the list thumbnail needs. */
-    const val MAX_PATH_POINTS = 80
+    /**
+     * Endpoints and the decimated path from stored segments. Frames are not
+     * consulted: retention must not be able to change the grouping.
+     */
+    fun geometryOf(segments: List<TripSegmentEntity>): TripGeometry {
+        if (segments.isEmpty()) return TripGeometry()
+        val points = ArrayList<String>()
+        fun add(latitude: Double?, longitude: Double?) {
+            if (latitude == null || longitude == null) return
+            if (!latitude.isFinite() || !longitude.isFinite()) return
+            val token = "$latitude,$longitude"
+            if (points.lastOrNull() != token) points.add(token)
+        }
+        for (segment in segments) {
+            add(segment.startLatitude, segment.startLongitude)
+            add(segment.endLatitude, segment.endLongitude)
+        }
+        if (points.isEmpty()) return TripGeometry()
+        val start = points.first().split(',')
+        val end = points.last().split(',')
+        return TripGeometry(
+            startLatitude = start[0].toDouble(),
+            startLongitude = start[1].toDouble(),
+            endLatitude = end[0].toDouble(),
+            endLongitude = end[1].toDouble(),
+            path = points.joinToString(";"),
+        )
+    }
 
     /**
      * Endpoints and a thinned path from a stored Track, in the same
@@ -125,6 +154,7 @@ object InsightTrips {
             path = thinned.joinToString(";") { "${it.latitude},${it.longitude}" },
         )
     }
+}
 
 data class TripGeometry(
     val startLatitude: Double? = null,
