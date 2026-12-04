@@ -624,7 +624,7 @@ class _NamedRowState extends State<_NamedRow> {
                             colors: widget.colors,
                           ),
                           _Chip(
-                            label: '${radius.toStringAsFixed(0)} m',
+                            label: '${radius.toStringAsFixed(0)} м',
                             icon: Icons.radio_button_checked,
                             colors: widget.colors,
                           ),
