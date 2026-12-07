@@ -416,7 +416,16 @@ internal class TelemetryGraph(
                     settings.accountId()
                 )
             },
-            aliases = RoomVehicleIdAliasStore(database.vehicleIdAliasDao(), database.sessionDao())
+            aliases = RoomVehicleIdAliasStore(database.vehicleIdAliasDao(), database.sessionDao()),
+            afterUpload = { accountId -> annotationCloudPuller.pull(accountId) }
+        )
+    }
+
+    /** The car's read of the places the phone wrote to the cloud. */
+    val annotationCloudPuller: com.timhss.capyenergy.telemetry.sync.AnnotationCloudPuller by lazy {
+        com.timhss.capyenergy.telemetry.sync.AnnotationCloudPuller(
+            carTokenProvider = { settings.carToken() },
+            mergePlace = { row -> insightRepository.mergeIncoming(row) },
         )
     }
 
