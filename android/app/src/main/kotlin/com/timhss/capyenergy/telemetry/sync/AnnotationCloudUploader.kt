@@ -76,7 +76,9 @@ class AnnotationCloudUploader(
     private val vehicleIdProvider: () -> String?,
     private val accountIdProvider: () -> String?,
     private val aliases: com.timhss.capyenergy.telemetry.VehicleIdAliasStore? = null,
-    private val chunkSize: Int = 100
+    private val chunkSize: Int = 100,
+    /** Runs after the push, with the account id. The car's read of the cloud. */
+    private val afterUpload: (suspend (accountId: String) -> Unit)? = null
 ) {
     companion object {
         const val INSIGHT_PLACES_TABLE = "insight_places"
@@ -283,6 +285,15 @@ class AnnotationCloudUploader(
             }
         } catch (e: AnnotationCloudUploadException) {
             if (firstFailure == null) firstFailure = e
+        }
+
+        // What the other devices wrote (the phone names places). A failure
+        // here never turns a good push into a failed one.
+        try {
+            afterUpload?.invoke(accountId)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
         }
 
         if (firstFailure != null) throw firstFailure
