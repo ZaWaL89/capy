@@ -48,10 +48,7 @@ class PreferenceSyncController extends ChangeNotifier {
     _api = null;
   }
 
-  void _onThemeChanged() {
-    if (_applying || ThemeController.instance.autoEnabled) return;
-    _writeThemeRow();
-  }
+  void _onThemeChanged() {}
 
   void _onUnitChanged() {
     if (_applying) return;
@@ -67,11 +64,7 @@ class PreferenceSyncController extends ChangeNotifier {
       for (final row in rows) {
         if (row.scope != kPreferenceScopeAccount || row.deleted) continue;
         if (row.key == 'theme_id') {
-          if (ThemeController.instance.autoEnabled) continue;
-          final id = appThemeIdFromName(row.value);
-          if (id != null && id != ThemeController.instance.themeId) {
-            await ThemeController.instance.setThemeId(id);
-          }
+          continue;
         } else if (row.key == 'efficiency_unit') {
           EfficiencyUnit? unit;
           for (final candidate in EfficiencyUnit.values) {
@@ -92,7 +85,6 @@ class PreferenceSyncController extends ChangeNotifier {
   }
 
   Future<void> _writeCurrentRows() async {
-    await _writeThemeRow();
     await _writeUnitRow();
   }
 
