@@ -149,6 +149,13 @@ class _AppearanceCardState extends State<_AppearanceCard> {
           reduceMotion: _controller.reduceMotion,
           onReduceMotionChanged: _controller.setReduceMotion,
           capabilities: SurfaceCapabilities.of(context),
+          autoThemeEnabled: widget.theme.autoEnabled,
+          onAutoThemeChanged: widget.theme.setAutoEnabled,
+          dayThemeId: widget.theme.dayThemeId,
+          onDayThemeChanged: widget.theme.setDayThemeId,
+          nightThemeId: widget.theme.nightThemeId,
+          onNightThemeChanged: widget.theme.setNightThemeId,
+          systemIsDark: widget.theme.systemBrightness == Brightness.dark,
         ),
       ),
     );
