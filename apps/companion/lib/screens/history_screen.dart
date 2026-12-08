@@ -173,6 +173,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
         final durationMs = sessionReadingDurationMillis(session);
         final kwh = sessionReadingDeliveredKwh(session).displayValue;
         final temp = session.startAmbientTemp.displayValue;
+        final odo =
+            session.startOdometer.displayValue ??
+            session.endOdometer.displayValue;
         // Energy over duration, only for a plausible charge length: a car left
         // plugged in overnight would otherwise show a power nobody delivered.
         final avgKw =
@@ -186,6 +189,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         return SessionRow(
           title: formatDateTime(session.startedAtUtcMillis),
           meta: formatDuration(durationMs),
+          odometer: odo == null ? null : '${odo.round()} км',
           energy: sessionRowEnergy(l10n, kwh),
           energyColor: colors.energy.gain,
           soc: formatSocRange(
@@ -246,6 +250,7 @@ class SessionRow extends StatelessWidget {
     required this.energy,
     required this.soc,
     required this.onPressed,
+    this.odometer,
     this.temperature,
     this.power,
     this.energyColor,
@@ -257,7 +262,10 @@ class SessionRow extends StatelessWidget {
   final String? energy;
   final String soc;
   final VoidCallback onPressed;
-
+ 
+  /// Mileage, under the date. Null draws no line.
+  final String? odometer;
+  
   /// Outside temperature, under the duration. Null draws no line.
   final String? temperature;
 
@@ -290,6 +298,14 @@ class SessionRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppText.bodyStrong.copyWith(color: colors.ink),
                     ),
+                    if (odometer != null) ...[
+                      const SizedBox(height: AppSpacing.x1),
+                      Text(
+                        odometer!,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.label.copyWith(color: colors.inkMuted),
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.x1),
                     Text(
                       meta,
