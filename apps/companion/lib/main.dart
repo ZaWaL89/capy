@@ -153,7 +153,8 @@ class CompanionApp extends StatefulWidget {
   State<CompanionApp> createState() => _CompanionAppState();
 }
 
-class _CompanionAppState extends State<CompanionApp> {
+class _CompanionAppState extends State<CompanionApp>
+    with WidgetsBindingObserver {
   /// Whether the first-run journey is still in front of the app. Read once,
   /// so that marking the flag does not have to race a rebuild.
   late bool _introPending = widget.onboarding?.seen == false;
@@ -172,6 +173,7 @@ class _CompanionAppState extends State<CompanionApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     widget.sync?.addListener(_onSyncChanged);
     widget.auth?.addListener(_onAuthChanged);
   }
@@ -180,9 +182,17 @@ class _CompanionAppState extends State<CompanionApp> {
   void dispose() {
     widget.sync?.removeListener(_onSyncChanged);
     widget.auth?.removeListener(_onAuthChanged);
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
-
+  
+  @override
+  void didChangePlatformBrightness() {
+    super.didChangePlatformBrightness();
+    _theme.updateSystemBrightness(
+      WidgetsBinding.instance.platformDispatcher.platformBrightness,
+    );
+  }
   /// Signing out is leaving, not a setting.
   ///
   /// A build with an account server does not let a reader past the account, so
@@ -196,7 +206,6 @@ class _CompanionAppState extends State<CompanionApp> {
     final finishedAt = widget.sync?.lastRunAt;
     if (finishedAt == null || finishedAt == _seenRunAt) return;
     _seenRunAt = finishedAt;
-    unawaited(_theme.load());
     unawaited(widget.nominatimOptIn?.load());
   }
 
