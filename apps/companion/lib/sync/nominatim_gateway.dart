@@ -35,7 +35,7 @@ class NominatimGateway {
   static const Duration cacheTtl = Duration(days: 30);
   static const Duration throttleInterval = Duration(seconds: 4);
   static const String kManualPrompt =
-      'Não foi possível obter o endereço. Digite manualmente.';
+      'Не удалось получить адрес. Введите вручную.';
 
   /// The preference that gates the gateway. Companion-only, default off.
   static const String preferenceKey = 'places.nominatimOptIn';
