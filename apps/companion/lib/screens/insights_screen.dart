@@ -264,7 +264,7 @@ class _RouteGroupCardState extends State<_RouteGroupCard> {
                     children: [
                       if (distance != null)
                         Text(
-                          '${formatDistance(distance)} km',
+                          '${formatDistance(distance)} км',
                           style: AppText.body.copyWith(color: colors.inkMuted),
                         ),
                       if (distance != null && efficiency != null)
@@ -274,7 +274,7 @@ class _RouteGroupCardState extends State<_RouteGroupCard> {
                         ),
                       if (efficiency != null)
                         Text(
-                          '${formatWhPerKm(efficiency)} Wh/km',
+                          '${formatWhPerKm(efficiency)} Вт·ч/км',
                           style: AppText.body.copyWith(color: colors.inkMuted),
                         ),
                     ],
