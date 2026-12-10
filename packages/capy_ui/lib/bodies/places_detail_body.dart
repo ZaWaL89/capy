@@ -42,12 +42,12 @@ class PlacesDetailBody extends StatefulWidget {
     this.onCancel,
     this.title,
     this.hintText,
-    this.saveLabel = 'Salvar',
-    this.cancelLabel = 'Cancelar',
+    this.saveLabel = 'Сохранить',
+    this.cancelLabel = 'Отмена',
     this.enableSuggest = false,
     this.onSuggest,
     this.suggestManualPrompt =
-        'Não foi possível obter o endereço. Digite manualmente.',
+        'Не удалось получить адрес. Введите вручную.',
     super.key,
   });
 
@@ -263,7 +263,7 @@ class _PlacesDetailBodyState extends State<PlacesDetailBody> {
               const Icon(Icons.radio_button_checked, size: 14),
               const SizedBox(width: AppSpacing.x1),
               Text(
-                '${_radiusM.round()} m',
+                '${_radiusM.round()} м',
                 key: const Key('places-detail-radius-label'),
                 style: AppText.bodyStrong.copyWith(color: colors.ink),
               ),
@@ -276,7 +276,7 @@ class _PlacesDetailBodyState extends State<PlacesDetailBody> {
             min: PlacesDetailBody.minRadius,
             max: PlacesDetailBody.maxRadius,
             divisions: 39,
-            label: '${_radiusM.round()} m',
+            label: '${_radiusM.round()} м',
             value: _radiusM,
             onChanged: (v) => setState(() => _radiusM = v),
           ),
@@ -293,7 +293,7 @@ class _PlacesDetailBodyState extends State<PlacesDetailBody> {
                 const SizedBox(width: AppSpacing.x1),
                 Expanded(
                   child: Text(
-                    'Sobrepoe com ${overlapping.map((p) => p.displayName.trim().isEmpty ? p.id : p.displayName).join(', ')}',
+                    'Пересакается с ${overlapping.map((p) => p.displayName.trim().isEmpty ? p.id : p.displayName).join(', ')}',
                     key: const Key('places-detail-overlap-warning'),
                     style: AppText.caption.copyWith(
                       color: colors.energy.warning,
@@ -310,7 +310,7 @@ class _PlacesDetailBodyState extends State<PlacesDetailBody> {
             autofocus: false,
             style: AppText.body.copyWith(color: colors.ink),
             decoration: InputDecoration(
-              hintText: widget.hintText ?? 'Nome',
+              hintText: widget.hintText ?? 'Название',
               hintStyle: AppText.body.copyWith(color: colors.inkSubtle),
               border: const OutlineInputBorder(),
               suffixIcon: _nameController.text.isNotEmpty
@@ -394,7 +394,7 @@ class _SuggestControl extends StatelessWidget {
       children: [
         SoftActionTile(
           key: const Key('places-detail-suggest'),
-          label: 'Sugerir nome',
+          label: 'Предложить название',
           icon: Icons.auto_awesome,
           centered: false,
           onPressed: onPressed,
@@ -411,7 +411,7 @@ class _SuggestControl extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.x2),
               Text(
-                'Buscando...',
+                'Поиск...',
                 style: AppText.caption.copyWith(color: colors.inkSubtle),
               ),
             ],
